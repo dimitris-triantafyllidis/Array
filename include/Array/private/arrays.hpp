@@ -549,4 +549,23 @@ auto Array<T, D, E, L>::resize(const Extents<D> &extents) -> void
     std::swap(*this, resized);
 }
 
+template <int64_t N, ArrayType A>
+constexpr auto operator==(const Extents<N> &lhs, const A &rhs) -> bool
+    requires(A::dimension() == 1 && (!A::is_of_static_extents() || A::type_extents()[0] == N))
+{
+    if constexpr (!A::is_of_static_extents()) {
+        if (rhs.extents(0) != N) {
+            throw_with_context<std::domain_error>("Domain error. Check source location.");
+        }
+    }
+    return std::equal(lhs.begin(), lhs.end(), rhs.begin());
+}
+
+template <int64_t N, ArrayType A>
+constexpr auto operator==(const A &lhs, const Extents<N> &rhs) -> bool
+    requires(A::dimension() == 1 && (!A::is_of_static_extents() || A::type_extents()[0] == N))
+{
+    return rhs == lhs;
+}
+
 #endif // ARRAYS_HPP
