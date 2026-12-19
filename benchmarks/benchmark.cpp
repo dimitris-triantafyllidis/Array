@@ -6,7 +6,7 @@
 
 auto compute_expression_manual_pointer_walk_1d() -> void {
 
-    int64_t n = 200000000;
+    int64_t const n = 200000000;
 
     Array<float, 1> a(n);
     Array<float, 1> b(n);
@@ -16,14 +16,14 @@ auto compute_expression_manual_pointer_walk_1d() -> void {
 
     Array<float, 1> r(n);
 
-    auto start = std::chrono::high_resolution_clock::now();
+    auto const start = std::chrono::high_resolution_clock::now();
 
     for (int64_t i = 0; i < n; i++) {
         r.p_elements()[i] =
             a.p_elements()[i] + b.p_elements()[i] * c.p_elements()[i] + 2 * d.p_elements()[i] * e.p_elements()[i] * 3;
     }
 
-    auto end = std::chrono::high_resolution_clock::now();
+    auto const end = std::chrono::high_resolution_clock::now();
 
     auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(end - start).count();
 
@@ -32,7 +32,7 @@ auto compute_expression_manual_pointer_walk_1d() -> void {
 
 auto compute_expression_manual_indexing_1d() -> void {
 
-    int64_t n = 200000000;
+    int64_t const n = 200000000;
 
     Array<float, 1> a(n);
     Array<float, 1> b(n);
@@ -42,13 +42,13 @@ auto compute_expression_manual_indexing_1d() -> void {
 
     Array<float, 1> r(n);
 
-    auto start = std::chrono::high_resolution_clock::now();
+    auto const start = std::chrono::high_resolution_clock::now();
 
     for (int64_t i = 0; i < n; i++) {
         r[i] = a[i] + b[i] * c[i] + 2 * d[i] * e[i] * 3;
     }
 
-    auto end = std::chrono::high_resolution_clock::now();
+    auto const end = std::chrono::high_resolution_clock::now();
 
     auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(end - start).count();
 
@@ -57,13 +57,13 @@ auto compute_expression_manual_indexing_1d() -> void {
 
 auto compute_expression_manual_iterators_1d() -> void {
 
-    int64_t n = 200000000;
+    int64_t const n = 200000000;
 
-    Array<float, 1> a(n);
-    Array<float, 1> b(n);
-    Array<float, 1> c(n);
-    Array<float, 1> d(n);
-    Array<float, 1> e(n);
+    Array<float, 1> const a(n);
+    Array<float, 1> const b(n);
+    Array<float, 1> const c(n);
+    Array<float, 1> const d(n);
+    Array<float, 1> const e(n);
 
     Array<float, 1> r(n);
 
@@ -75,7 +75,7 @@ auto compute_expression_manual_iterators_1d() -> void {
 
     auto it_r = r.begin();
 
-    auto start = std::chrono::high_resolution_clock::now();
+    auto const start = std::chrono::high_resolution_clock::now();
 
     while (it_r != r.end()) {
         *it_r = *it_a + *it_b * *it_c + 2 * *it_d * *it_e * 3;
@@ -87,7 +87,7 @@ auto compute_expression_manual_iterators_1d() -> void {
         it_r++;
     }
 
-    auto end = std::chrono::high_resolution_clock::now();
+    auto const end = std::chrono::high_resolution_clock::now();
 
     auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(end - start).count();
 
@@ -96,7 +96,7 @@ auto compute_expression_manual_iterators_1d() -> void {
 
 auto compute_expression_1d() -> void {
 
-    int64_t n = 200000000;
+    int64_t const n = 200000000;
 
     Array<float, 1> a(n);
     Array<float, 1> b(n);
@@ -106,13 +106,13 @@ auto compute_expression_1d() -> void {
 
     Array<float, 1> r(n);
 
-    auto it_r = r.begin();
+    auto const it_r = r.begin();
 
-    auto start = std::chrono::high_resolution_clock::now();
+    auto const start = std::chrono::high_resolution_clock::now();
 
     r = a + b * c + 2 * d * e * 3;
 
-    auto end = std::chrono::high_resolution_clock::now();
+    auto const end = std::chrono::high_resolution_clock::now();
 
     auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(end - start).count();
 
@@ -121,8 +121,8 @@ auto compute_expression_1d() -> void {
 
 auto compute_expression_manual_pointer_walk_2d() -> void {
 
-    int64_t n1 = 25000;
-    int64_t n2 = 8000;
+    int64_t const n1 = 25000;
+    int64_t const n2 = 8000;
 
     Array<float, 2> a(n1, n2);
     Array<float, 2> b(n1, n2);
@@ -132,14 +132,14 @@ auto compute_expression_manual_pointer_walk_2d() -> void {
 
     Array<float, 2> r(n1, n2);
 
-    auto start = std::chrono::high_resolution_clock::now();
+    auto const start = std::chrono::high_resolution_clock::now();
 
     for (int64_t i = 0; i < n1 * n2; i++) {
         r.p_elements()[i] =
             a.p_elements()[i] + b.p_elements()[i] * c.p_elements()[i] + 2 * d.p_elements()[i] * e.p_elements()[i] * 3;
     }
 
-    auto end = std::chrono::high_resolution_clock::now();
+    auto const end = std::chrono::high_resolution_clock::now();
 
     auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(end - start).count();
 
@@ -148,8 +148,8 @@ auto compute_expression_manual_pointer_walk_2d() -> void {
 
 auto compute_expression_manual_indexing_2d() -> void {
 
-    int64_t n1 = 25000;
-    int64_t n2 = 8000;
+    int64_t const n1 = 25000;
+    int64_t const n2 = 8000;
 
     Array<float, 2> a(n1, n2);
     Array<float, 2> b(n1, n2);
@@ -159,7 +159,7 @@ auto compute_expression_manual_indexing_2d() -> void {
 
     Array<float, 2> r(n1, n2);
 
-    auto start = std::chrono::high_resolution_clock::now();
+    auto const start = std::chrono::high_resolution_clock::now();
 
     for (int64_t i = 0; i < n1; i++) {
         for (int64_t j = 0; j < n2; j++) {
@@ -167,7 +167,7 @@ auto compute_expression_manual_indexing_2d() -> void {
         }
     }
 
-    auto end = std::chrono::high_resolution_clock::now();
+    auto const end = std::chrono::high_resolution_clock::now();
 
     auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(end - start).count();
 
@@ -176,14 +176,14 @@ auto compute_expression_manual_indexing_2d() -> void {
 
 auto compute_expression_manual_iterators_2d() -> void {
 
-    int64_t n1 = 25000;
-    int64_t n2 = 8000;
+    int64_t const n1 = 25000;
+    int64_t const n2 = 8000;
 
-    Array<float, 2> a(n1, n2);
-    Array<float, 2> b(n1, n2);
-    Array<float, 2> c(n1, n2);
-    Array<float, 2> d(n1, n2);
-    Array<float, 2> e(n1, n2);
+    Array<float, 2> const a(n1, n2);
+    Array<float, 2> const b(n1, n2);
+    Array<float, 2> const c(n1, n2);
+    Array<float, 2> const d(n1, n2);
+    Array<float, 2> const e(n1, n2);
 
     Array<float, 2> r(n1, n2);
 
@@ -195,7 +195,7 @@ auto compute_expression_manual_iterators_2d() -> void {
 
     auto it_r = r.begin();
 
-    auto start = std::chrono::high_resolution_clock::now();
+    auto const start = std::chrono::high_resolution_clock::now();
 
     while (it_r != r.end()) {
         *it_r = *it_a + *it_b * *it_c + 2 * *it_d * *it_e * 3;
@@ -207,7 +207,7 @@ auto compute_expression_manual_iterators_2d() -> void {
         it_r++;
     }
 
-    auto end = std::chrono::high_resolution_clock::now();
+    auto const end = std::chrono::high_resolution_clock::now();
 
     auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(end - start).count();
 
@@ -216,8 +216,8 @@ auto compute_expression_manual_iterators_2d() -> void {
 
 auto compute_expression_2d() -> void {
 
-    int64_t n1 = 25000;
-    int64_t n2 = 8000;
+    int64_t const n1 = 25000;
+    int64_t const n2 = 8000;
 
     Array<float, 2> a(n1, n2);
     Array<float, 2> b(n1, n2);
@@ -227,13 +227,13 @@ auto compute_expression_2d() -> void {
 
     Array<float, 2> r(n1, n2);
 
-    auto it_r = r.begin();
+    auto const it_r = r.begin();
 
-    auto start = std::chrono::high_resolution_clock::now();
+    auto const start = std::chrono::high_resolution_clock::now();
 
     r = a + b * c + 2 * d * e * 3;
 
-    auto end = std::chrono::high_resolution_clock::now();
+    auto const end = std::chrono::high_resolution_clock::now();
 
     auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(end - start).count();
 
@@ -242,10 +242,10 @@ auto compute_expression_2d() -> void {
 
 auto compute_expression_manual_pointer_walk_4d() -> void {
 
-    int64_t n1 = 250;
-    int64_t n2 = 80;
-    int64_t n3 = 100;
-    int64_t n4 = 100;
+    int64_t const n1 = 250;
+    int64_t const n2 = 80;
+    int64_t const n3 = 100;
+    int64_t const n4 = 100;
 
     Array<float, 4> a(n1, n2, n3, n4);
     Array<float, 4> b(n1, n2, n3, n4);
@@ -255,14 +255,14 @@ auto compute_expression_manual_pointer_walk_4d() -> void {
 
     Array<float, 4> r(n1, n2, n3, n4);
 
-    auto start = std::chrono::high_resolution_clock::now();
+    auto const start = std::chrono::high_resolution_clock::now();
 
     for (int64_t i = 0; i < n1 * n2 * n3 * n4; i++) {
         r.p_elements()[i] =
             a.p_elements()[i] + b.p_elements()[i] * c.p_elements()[i] + 2 * d.p_elements()[i] * e.p_elements()[i] * 3;
     }
 
-    auto end = std::chrono::high_resolution_clock::now();
+    auto const end = std::chrono::high_resolution_clock::now();
 
     auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(end - start).count();
 
@@ -271,10 +271,10 @@ auto compute_expression_manual_pointer_walk_4d() -> void {
 
 auto compute_expression_manual_indexing_4d() -> void {
 
-    int64_t n1 = 250;
-    int64_t n2 = 80;
-    int64_t n3 = 100;
-    int64_t n4 = 100;
+    int64_t const n1 = 250;
+    int64_t const n2 = 80;
+    int64_t const n3 = 100;
+    int64_t const n4 = 100;
 
     Array<float, 4> a(n1, n2, n3, n4);
     Array<float, 4> b(n1, n2, n3, n4);
@@ -284,7 +284,7 @@ auto compute_expression_manual_indexing_4d() -> void {
 
     Array<float, 4> r(n1, n2, n3, n4);
 
-    auto start = std::chrono::high_resolution_clock::now();
+    auto const start = std::chrono::high_resolution_clock::now();
 
     for (int64_t i = 0; i < n1; i++) {
         for (int64_t j = 0; j < n2; j++) {
@@ -297,7 +297,7 @@ auto compute_expression_manual_indexing_4d() -> void {
         }
     }
 
-    auto end = std::chrono::high_resolution_clock::now();
+    auto const end = std::chrono::high_resolution_clock::now();
 
     auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(end - start).count();
 
@@ -306,16 +306,16 @@ auto compute_expression_manual_indexing_4d() -> void {
 
 auto compute_expression_manual_iterators_4d() -> void {
 
-    int64_t n1 = 250;
-    int64_t n2 = 80;
-    int64_t n3 = 100;
-    int64_t n4 = 100;
+    int64_t const n1 = 250;
+    int64_t const n2 = 80;
+    int64_t const n3 = 100;
+    int64_t const n4 = 100;
 
-    Array<float, 4> a(n1, n2, n3, n4);
-    Array<float, 4> b(n1, n2, n3, n4);
-    Array<float, 4> c(n1, n2, n3, n4);
-    Array<float, 4> d(n1, n2, n3, n4);
-    Array<float, 4> e(n1, n2, n3, n4);
+    Array<float, 4> const a(n1, n2, n3, n4);
+    Array<float, 4> const b(n1, n2, n3, n4);
+    Array<float, 4> const c(n1, n2, n3, n4);
+    Array<float, 4> const d(n1, n2, n3, n4);
+    Array<float, 4> const e(n1, n2, n3, n4);
 
     Array<float, 4> r(n1, n2, n3, n4);
 
@@ -327,7 +327,7 @@ auto compute_expression_manual_iterators_4d() -> void {
 
     auto it_r = r.begin();
 
-    auto start = std::chrono::high_resolution_clock::now();
+    auto const start = std::chrono::high_resolution_clock::now();
 
     while (it_r != r.end()) {
         *it_r = *it_a + *it_b * *it_c + 2 * *it_d * *it_e * 3;
@@ -339,7 +339,7 @@ auto compute_expression_manual_iterators_4d() -> void {
         it_r++;
     }
 
-    auto end = std::chrono::high_resolution_clock::now();
+    auto const end = std::chrono::high_resolution_clock::now();
 
     auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(end - start).count();
 
@@ -348,10 +348,10 @@ auto compute_expression_manual_iterators_4d() -> void {
 
 auto compute_expression_4d() -> void {
 
-    int64_t n1 = 250;
-    int64_t n2 = 80;
-    int64_t n3 = 100;
-    int64_t n4 = 100;
+    int64_t const n1 = 250;
+    int64_t const n2 = 80;
+    int64_t const n3 = 100;
+    int64_t const n4 = 100;
 
     Array<float, 4> a(n1, n2, n3, n4);
     Array<float, 4> b(n1, n2, n3, n4);
@@ -361,13 +361,13 @@ auto compute_expression_4d() -> void {
 
     Array<float, 4> r(n1, n2, n3, n4);
 
-    auto it_r = r.begin();
+    auto const it_r = r.begin();
 
-    auto start = std::chrono::high_resolution_clock::now();
+    auto const start = std::chrono::high_resolution_clock::now();
 
     r = a + b * c + 2 * d * e * 3;
 
-    auto end = std::chrono::high_resolution_clock::now();
+    auto const end = std::chrono::high_resolution_clock::now();
 
     auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(end - start).count();
 

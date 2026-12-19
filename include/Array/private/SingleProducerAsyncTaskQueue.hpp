@@ -55,7 +55,7 @@ auto SingleProducerAsyncTaskQueue::enqueue_task(F &&f, Args &&...args)
     auto result = task->get_future();
 
     {
-        std::lock_guard<std::mutex> lock(m_mutex);
+        std::scoped_lock const lock(m_mutex);
         m_task_queue.push([task]() { (*task)(); });
     }
 

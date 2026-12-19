@@ -19,7 +19,7 @@ template <typename E>
 throw_with_context(const std::string &message, const std::source_location &location = std::source_location::current())
     requires std::constructible_from<E, std::string>
 {
-    std::string full_message =
+    std::string const full_message =
         std::format("{} @ {}:{} — {}", location.function_name(), location.file_name(), location.line(), message);
     throw E(full_message);
 }

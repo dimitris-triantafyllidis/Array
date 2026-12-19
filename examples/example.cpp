@@ -17,7 +17,7 @@ auto constructors() -> void {
     // A dynamic 2 x 3 array from an std::initializer_list
 
     // clang-format off
-    Array<float, 2> b = {
+    Array<float, 2> const b = {
         {0, 1, 2},
         {3, 4, 5}
     };
@@ -79,7 +79,7 @@ auto iterators() -> void {
 
     // Iterate over an expression
 
-    auto b = a + a;
+    auto const b = a + a;
 
     for (auto e : b) {
         std::println("{}", e);
@@ -94,8 +94,8 @@ auto views() -> void {
     };
     // clang-format on
 
-    auto bv  = make_broadcast_view<2, {0, 1}>(b, {4, 6});
-    auto bvv = make_read_only_slice_view<2, {0, 1}>(bv, {4, 6});
+    auto       bv  = make_broadcast_view<2, {0, 1}>(b, {4, 6});
+    auto const bvv = make_read_only_slice_view<2, {0, 1}>(bv, {4, 6});
 
     for (auto it = bvv.begin(); it != bvv.end(); it++) {
         std::println("b{} = {}", it.cursor(), *it);
@@ -107,7 +107,7 @@ auto views() -> void {
 auto numerics() -> void {
     Array<int, 1, {2}> a = {2, 3};
 
-    auto b = a + a * 3;
+    auto const b = a + a * 3;
 }
 
 auto layouts() -> void {

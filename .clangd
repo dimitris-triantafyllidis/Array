@@ -13,14 +13,16 @@ Diagnostics:
       modernize-use-nullptr.NullMacros: 'NULL'
     Add: [
       modernize-*,
-      performance-*
-      bug-prone-*
-      clang-analyzer-*
-      cppcoreguidelines-*
+      performance-*,
+      bugprone-*,
+      clang-analyzer-*,
       misc-const-correctness
     ]
     Remove: [
       modernize-use-nodiscard,
       modernize-avoid-c-arrays,
-      performance-enum-size
+      performance-enum-size,
+      bugprone-easily-swappable-parameters,
+      bugprone-narrowing-conversions,
+      bugprone-implicit-widening-of-multiplication-result
     ]

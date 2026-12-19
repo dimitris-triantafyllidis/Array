@@ -121,6 +121,9 @@ template <ValuePtrPointee T> ValuePtr<T>::ValuePtr(ValuePtr<T> &&other) noexcept
 }
 
 template <ValuePtrPointee T> auto ValuePtr<T>::operator=(const ValuePtr<T> &other) -> ValuePtr<T> & {
+    if (this == &other) {
+        return *this;
+    }
     ValuePtr<T> copy(other);
     swap(copy);
     return *this;
@@ -191,6 +194,9 @@ template <ValuePtrPointee T> ValuePtr<T[]>::ValuePtr(ValuePtr<T[]> &&other) noex
 }
 
 template <ValuePtrPointee T> auto ValuePtr<T[]>::operator=(const ValuePtr<T[]> &other) -> ValuePtr<T[]> & {
+    if (this == &other) {
+        return *this;
+    }
     ValuePtr<T[]> copy(other);
     swap(copy);
     return *this;
