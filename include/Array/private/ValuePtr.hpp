@@ -12,8 +12,10 @@
 // ICloneable Interface
 //******************************************************************************
 
-#define DECLARE_CLONE(TYPE)                                                                        \
-    auto clone() const -> TYPE *override { return new TYPE(*this); }
+#define DECLARE_CLONE(TYPE)                \
+    auto clone() const -> TYPE *override { \
+        return new TYPE(*this);            \
+    }
 
 class ICloneable {
 
@@ -95,7 +97,7 @@ template <ValuePtrPointee T> class ValuePtr<T[]> {
     static auto make(int64_t n) -> ValuePtr<T[]>;
 
   private:
-    T *m_p = nullptr;
+    T      *m_p = nullptr;
     int64_t m_n = 0;
 };
 
@@ -114,32 +116,40 @@ template <ValuePtrPointee T> ValuePtr<T>::ValuePtr(const ValuePtr<T> &other) {
     swap(copy);
 }
 
-template <ValuePtrPointee T> ValuePtr<T>::ValuePtr(ValuePtr<T> &&other) noexcept { swap(other); }
+template <ValuePtrPointee T> ValuePtr<T>::ValuePtr(ValuePtr<T> &&other) noexcept {
+    swap(other);
+}
 
-template <ValuePtrPointee T>
-auto ValuePtr<T>::operator=(const ValuePtr<T> &other) -> ValuePtr<T> & {
+template <ValuePtrPointee T> auto ValuePtr<T>::operator=(const ValuePtr<T> &other) -> ValuePtr<T> & {
     ValuePtr<T> copy(other);
     swap(copy);
     return *this;
 }
 
-template <ValuePtrPointee T>
-auto ValuePtr<T>::operator=(ValuePtr<T> &&other) noexcept -> ValuePtr<T> & {
+template <ValuePtrPointee T> auto ValuePtr<T>::operator=(ValuePtr<T> &&other) noexcept -> ValuePtr<T> & {
     swap(other);
     return *this;
 }
 
-template <ValuePtrPointee T> ValuePtr<T>::~ValuePtr() { reset(); }
+template <ValuePtrPointee T> ValuePtr<T>::~ValuePtr() {
+    reset();
+}
 
-template <ValuePtrPointee T> ValuePtr<T>::ValuePtr(T *p) : m_p(p) {}
+template <ValuePtrPointee T>
+ValuePtr<T>::ValuePtr(T *p)
+    : m_p(p) {}
 
-template <ValuePtrPointee T> ValuePtr<T>::operator bool() const { return m_p != nullptr; }
+template <ValuePtrPointee T> ValuePtr<T>::operator bool() const {
+    return m_p != nullptr;
+}
 
-template <ValuePtrPointee T> auto ValuePtr<T>::get() const noexcept -> T * { return m_p; }
+template <ValuePtrPointee T> auto ValuePtr<T>::get() const noexcept -> T * {
+    return m_p;
+}
 
 template <ValuePtrPointee T> auto ValuePtr<T>::release() -> T * {
     T *p = m_p;
-    m_p = nullptr;
+    m_p  = nullptr;
     return p;
 }
 
@@ -152,13 +162,15 @@ template <ValuePtrPointee T> auto ValuePtr<T>::reset(T *p) -> void {
     m_p = p;
 }
 
-template <ValuePtrPointee T> auto ValuePtr<T>::operator*() const -> T & { return *m_p; }
+template <ValuePtrPointee T> auto ValuePtr<T>::operator*() const -> T & {
+    return *m_p;
+}
 
-template <ValuePtrPointee T> auto ValuePtr<T>::operator->() const -> T * { return m_p; }
+template <ValuePtrPointee T> auto ValuePtr<T>::operator->() const -> T * {
+    return m_p;
+}
 
-template <ValuePtrPointee T>
-template <typename... Args>
-auto ValuePtr<T>::make(Args &&...args) -> ValuePtr<T> {
+template <ValuePtrPointee T> template <typename... Args> auto ValuePtr<T>::make(Args &&...args) -> ValuePtr<T> {
     return ValuePtr<T>(new T(std::forward<Args>(args)...));
 }
 
@@ -178,26 +190,33 @@ template <ValuePtrPointee T> ValuePtr<T[]>::ValuePtr(ValuePtr<T[]> &&other) noex
     swap(other);
 }
 
-template <ValuePtrPointee T>
-auto ValuePtr<T[]>::operator=(const ValuePtr<T[]> &other) -> ValuePtr<T[]> & {
+template <ValuePtrPointee T> auto ValuePtr<T[]>::operator=(const ValuePtr<T[]> &other) -> ValuePtr<T[]> & {
     ValuePtr<T[]> copy(other);
     swap(copy);
     return *this;
 }
 
-template <ValuePtrPointee T>
-auto ValuePtr<T[]>::operator=(ValuePtr<T[]> &&other) noexcept -> ValuePtr<T[]> & {
+template <ValuePtrPointee T> auto ValuePtr<T[]>::operator=(ValuePtr<T[]> &&other) noexcept -> ValuePtr<T[]> & {
     swap(other);
     return *this;
 }
 
-template <ValuePtrPointee T> ValuePtr<T[]>::~ValuePtr() { reset(); }
+template <ValuePtrPointee T> ValuePtr<T[]>::~ValuePtr() {
+    reset();
+}
 
-template <ValuePtrPointee T> ValuePtr<T[]>::ValuePtr(T *p, int64_t n) : m_p(p), m_n(n) {}
+template <ValuePtrPointee T>
+ValuePtr<T[]>::ValuePtr(T *p, int64_t n)
+    : m_p(p),
+      m_n(n) {}
 
-template <ValuePtrPointee T> ValuePtr<T[]>::operator bool() const { return m_p != nullptr; }
+template <ValuePtrPointee T> ValuePtr<T[]>::operator bool() const {
+    return m_p != nullptr;
+}
 
-template <ValuePtrPointee T> auto ValuePtr<T[]>::get() const noexcept -> T * { return m_p; }
+template <ValuePtrPointee T> auto ValuePtr<T[]>::get() const noexcept -> T * {
+    return m_p;
+}
 
 template <ValuePtrPointee T> auto ValuePtr<T[]>::release() -> std::pair<T *, int64_t> {
     auto p = std::make_pair(m_p, m_n);
@@ -221,7 +240,9 @@ template <ValuePtrPointee T> auto ValuePtr<T[]>::reset(T *p, int64_t n) -> void 
     m_n = n;
 }
 
-template <ValuePtrPointee T> auto ValuePtr<T[]>::size() const -> int64_t { return m_n; }
+template <ValuePtrPointee T> auto ValuePtr<T[]>::size() const -> int64_t {
+    return m_n;
+}
 
 template <ValuePtrPointee T> auto ValuePtr<T[]>::operator[](int64_t index) const -> T & {
     return m_p[index];

@@ -94,7 +94,7 @@ auto views() -> void {
     };
     // clang-format on
 
-    auto bv = make_broadcast_view<2, {0, 1}>(b, {4, 6});
+    auto bv  = make_broadcast_view<2, {0, 1}>(b, {4, 6});
     auto bvv = make_read_only_slice_view<2, {0, 1}>(bv, {4, 6});
 
     for (auto it = bvv.begin(); it != bvv.end(); it++) {

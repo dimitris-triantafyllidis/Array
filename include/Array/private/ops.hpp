@@ -210,7 +210,8 @@ auto abs(A &&a) -> decltype(auto) {
             using std::abs;
             return abs(x);
         },
-        std::forward<A>(a));
+        std::forward<A>(a)
+    );
 }
 
 // Transpose a 2D array
@@ -276,7 +277,7 @@ auto norm_L2(const A &a) {
         throw_with_context<std::domain_error>("Domain error. Check source location.");
     }
 
-    using Result = decltype(std::abs(std::declval<typename A::Element>()));
+    using Result  = decltype(std::abs(std::declval<typename A::Element>()));
     Result result = 0;
 
     for (const auto &e : a)
@@ -288,7 +289,7 @@ auto norm_L2(const A &a) {
 template <typename E>
     requires(ExpressionNodeType<E> && !(ArrayType<E> || ViewType<E>))
 auto norm_L2(const E &e) {
-    using Result = decltype(std::abs(std::declval<typename E::Element>()));
+    using Result  = decltype(std::abs(std::declval<typename E::Element>()));
     Result result = 0;
 
     Array<Result, E::dimension()> a(e.extents());

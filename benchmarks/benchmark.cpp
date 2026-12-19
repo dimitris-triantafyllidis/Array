@@ -19,8 +19,8 @@ auto compute_expression_manual_pointer_walk_1d() -> void {
     auto start = std::chrono::high_resolution_clock::now();
 
     for (int64_t i = 0; i < n; i++) {
-        r.p_elements()[i] = a.p_elements()[i] + b.p_elements()[i] * c.p_elements()[i] +
-                            2 * d.p_elements()[i] * e.p_elements()[i] * 3;
+        r.p_elements()[i] =
+            a.p_elements()[i] + b.p_elements()[i] * c.p_elements()[i] + 2 * d.p_elements()[i] * e.p_elements()[i] * 3;
     }
 
     auto end = std::chrono::high_resolution_clock::now();
@@ -135,8 +135,8 @@ auto compute_expression_manual_pointer_walk_2d() -> void {
     auto start = std::chrono::high_resolution_clock::now();
 
     for (int64_t i = 0; i < n1 * n2; i++) {
-        r.p_elements()[i] = a.p_elements()[i] + b.p_elements()[i] * c.p_elements()[i] +
-                            2 * d.p_elements()[i] * e.p_elements()[i] * 3;
+        r.p_elements()[i] =
+            a.p_elements()[i] + b.p_elements()[i] * c.p_elements()[i] + 2 * d.p_elements()[i] * e.p_elements()[i] * 3;
     }
 
     auto end = std::chrono::high_resolution_clock::now();
@@ -258,8 +258,8 @@ auto compute_expression_manual_pointer_walk_4d() -> void {
     auto start = std::chrono::high_resolution_clock::now();
 
     for (int64_t i = 0; i < n1 * n2 * n3 * n4; i++) {
-        r.p_elements()[i] = a.p_elements()[i] + b.p_elements()[i] * c.p_elements()[i] +
-                            2 * d.p_elements()[i] * e.p_elements()[i] * 3;
+        r.p_elements()[i] =
+            a.p_elements()[i] + b.p_elements()[i] * c.p_elements()[i] + 2 * d.p_elements()[i] * e.p_elements()[i] * 3;
     }
 
     auto end = std::chrono::high_resolution_clock::now();
@@ -290,8 +290,8 @@ auto compute_expression_manual_indexing_4d() -> void {
         for (int64_t j = 0; j < n2; j++) {
             for (int64_t k = 0; k < n3; k++) {
                 for (int64_t l = 0; l < n4; l++) {
-                    r[i, j, k, l] = a[i, j, k, l] + b[i, j, k, l] * c[i, j, k, l] +
-                                    2 * d[i, j, k, l] * e[i, j, k, l] * 3;
+                    r[i, j, k, l] =
+                        a[i, j, k, l] + b[i, j, k, l] * c[i, j, k, l] + 2 * d[i, j, k, l] * e[i, j, k, l] * 3;
                 }
             }
         }

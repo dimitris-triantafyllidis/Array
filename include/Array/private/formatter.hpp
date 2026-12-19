@@ -15,13 +15,14 @@ template <typename A, bool IsReadOnly, int64_t D, Extents<D> ViewIndexSubspace>
 class std::formatter<BasicSliceViewNode<A, IsReadOnly, D, ViewIndexSubspace>> {
 
   public:
-    constexpr auto parse(std::format_parse_context &ctx) { return ctx.begin(); }
+    constexpr auto parse(std::format_parse_context &ctx) {
+        return ctx.begin();
+    }
 
     template <typename FormatContext>
-    auto format(const BasicSliceViewNode<A, IsReadOnly, D, ViewIndexSubspace> &v,
-                FormatContext &ctx) const {
+    auto format(const BasicSliceViewNode<A, IsReadOnly, D, ViewIndexSubspace> &v, FormatContext &ctx) const {
         auto out = ctx.out();
-        auto it = v.cbegin();
+        auto it  = v.cbegin();
 
         if (it == v.cend()) {
             out = std::format_to(out, "[]");
@@ -66,15 +67,15 @@ template <typename A, bool IsReadOnly, int64_t D, Extents<A::dimension()> AIndex
 class std::formatter<BasicBroadcastViewNode<A, IsReadOnly, D, AIndexSubspace>> {
 
   public:
-    constexpr auto parse(std::format_parse_context &ctx) { return ctx.begin(); }
+    constexpr auto parse(std::format_parse_context &ctx) {
+        return ctx.begin();
+    }
 
     template <typename FormatContext>
-    auto format(const BasicBroadcastViewNode<A, IsReadOnly, D, AIndexSubspace> &v,
-                FormatContext &ctx) const {
-        auto out = ctx.out();
-        auto view =
-            ReadOnlySliceViewNode<BasicBroadcastViewNode<A, IsReadOnly, D, AIndexSubspace>>(v);
-        out = std::format_to(out, "{}", view);
+    auto format(const BasicBroadcastViewNode<A, IsReadOnly, D, AIndexSubspace> &v, FormatContext &ctx) const {
+        auto out  = ctx.out();
+        auto view = ReadOnlySliceViewNode<BasicBroadcastViewNode<A, IsReadOnly, D, AIndexSubspace>>(v);
+        out       = std::format_to(out, "{}", view);
         return out;
     }
 };
@@ -84,13 +85,14 @@ class std::formatter<BasicBroadcastViewNode<A, IsReadOnly, D, AIndexSubspace>> {
 template <typename T, int64_t D, Extents<D> E, typename L> class std::formatter<Array<T, D, E, L>> {
 
   public:
-    constexpr auto parse(std::format_parse_context &ctx) { return ctx.begin(); }
+    constexpr auto parse(std::format_parse_context &ctx) {
+        return ctx.begin();
+    }
 
-    template <typename FormatContext>
-    auto format(const Array<T, D, E, L> &a, FormatContext &ctx) const {
-        auto out = ctx.out();
+    template <typename FormatContext> auto format(const Array<T, D, E, L> &a, FormatContext &ctx) const {
+        auto out  = ctx.out();
         auto view = make_read_only_slice_view<D, make_extents_iota<D>(0)>(a);
-        out = std::format_to(out, "{}", view);
+        out       = std::format_to(out, "{}", view);
         return out;
     }
 };

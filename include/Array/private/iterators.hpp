@@ -33,20 +33,24 @@ template <typename A, bool IsReadOnly> class BasicIndexTupleIterator {
         return Bare<A>::propagates_stored_elements();
     }
 
-    using ElementAccess =
-        std::conditional_t<!propagates_stored_elements(), typename Bare<A>::Element,
-                           std::conditional_t<is_read_only(), const Element &, Element &>>;
+    using ElementAccess = std::conditional_t<
+        !propagates_stored_elements(),
+        typename Bare<A>::Element,
+        std::conditional_t<is_read_only(), const Element &, Element &>>;
 
-    using AReference =
-        std::conditional_t<ArrayType<A>, std::conditional_t<IsReadOnly, const A &, A &>, const A &>;
+    using AReference = std::conditional_t<ArrayType<A>, std::conditional_t<IsReadOnly, const A &, A &>, const A &>;
 
     using ElementPointer = std::conditional_t<IsReadOnly, const Element *, Element *>;
 
-    explicit BasicIndexTupleIterator(AReference a, const Extents<Bare<A>::dimension()> &cursor =
-                                                       make_extents_filled<Bare<A>::dimension()>(0))
-        : m_a(a), m_cursor(cursor) {}
+    explicit BasicIndexTupleIterator(
+        AReference a, const Extents<Bare<A>::dimension()> &cursor = make_extents_filled<Bare<A>::dimension()>(0)
+    )
+        : m_a(a),
+          m_cursor(cursor) {}
 
-    auto operator*() const -> ElementAccess { return m_a[m_cursor]; }
+    auto operator*() const -> ElementAccess {
+        return m_a[m_cursor];
+    }
 
     template <typename... I>
         requires((sizeof...(I) == Bare<A>::dimension()) && (std::is_integral_v<I> && ...))
@@ -102,14 +106,18 @@ template <typename A, bool IsReadOnly> class BasicIndexTupleIterator {
         return r;
     }
 
-    auto cursor() const -> const Extents<Bare<A>::dimension()> & { return m_cursor; }
+    auto cursor() const -> const Extents<Bare<A>::dimension()> & {
+        return m_cursor;
+    }
 
     auto cursor(const Extents<Bare<A>::dimension()> &cursor) -> BasicIndexTupleIterator & {
         m_cursor = cursor;
         return *this;
     }
 
-    auto is_at_end() const -> bool { return m_cursor[0] == m_a.extents(0); }
+    auto is_at_end() const -> bool {
+        return m_cursor[0] == m_a.extents(0);
+    }
 
     auto is_at_end(const bool &flag) -> BasicIndexTupleIterator & {
         if (flag) {
@@ -119,11 +127,17 @@ template <typename A, bool IsReadOnly> class BasicIndexTupleIterator {
         return *this;
     }
 
-    auto p_a() const -> const A * { return &m_a; }
+    auto p_a() const -> const A * {
+        return &m_a;
+    }
 
-    static auto begin_of(AReference a) -> auto { return BasicIndexTupleIterator<A, IsReadOnly>(a); }
+    static auto begin_of(AReference a) -> auto {
+        return BasicIndexTupleIterator<A, IsReadOnly>(a);
+    }
 
-    static auto cbegin_of(AReference a) -> auto { return BasicIndexTupleIterator<A, true>(a); }
+    static auto cbegin_of(AReference a) -> auto {
+        return BasicIndexTupleIterator<A, true>(a);
+    }
 
     static auto end_of(AReference a) -> auto {
         BasicIndexTupleIterator<A, IsReadOnly> it(a);
@@ -138,56 +152,52 @@ template <typename A, bool IsReadOnly> class BasicIndexTupleIterator {
     }
 
   private:
-    AReference m_a;
+    AReference                    m_a;
     Extents<Bare<A>::dimension()> m_cursor = make_extents_filled<Bare<A>::dimension()>(0);
 };
 
 template <typename IL, bool IsReadOnlyL, typename IR, bool IsReadOnlyR>
-auto operator==(const BasicIndexTupleIterator<IL, IsReadOnlyL> &lhs,
-                const BasicIndexTupleIterator<IR, IsReadOnlyR> &rhs) -> bool {
+auto operator==(
+    const BasicIndexTupleIterator<IL, IsReadOnlyL> &lhs, const BasicIndexTupleIterator<IR, IsReadOnlyR> &rhs
+) -> bool {
     return lhs.p_a() == rhs.p_a() && lhs.cursor() == rhs.cursor();
 }
 
 template <typename IL, bool IsReadOnlyL>
-auto operator+=(BasicIndexTupleIterator<IL, IsReadOnlyL> &lhs,
-                const Extents<Bare<IL>::dimension()> &rhs)
+auto operator+=(BasicIndexTupleIterator<IL, IsReadOnlyL> &lhs, const Extents<Bare<IL>::dimension()> &rhs)
     -> BasicIndexTupleIterator<IL, IsReadOnlyL> & {
     lhs.cursor(lhs.cursor() + rhs);
     return lhs;
 }
 
 template <typename IL, bool IsReadOnlyL>
-auto operator+(const BasicIndexTupleIterator<IL, IsReadOnlyL> &lhs,
-               const Extents<Bare<IL>::dimension()> &rhs)
+auto operator+(const BasicIndexTupleIterator<IL, IsReadOnlyL> &lhs, const Extents<Bare<IL>::dimension()> &rhs)
     -> BasicIndexTupleIterator<IL, IsReadOnlyL> {
-    auto r = lhs;
-    r += rhs;
+    auto r  = lhs;
+    r      += rhs;
     return r;
 }
 
 template <typename IR, bool IsReadOnlyR>
-auto operator+(const Extents<Bare<IR>::dimension()> &lhs,
-               const BasicIndexTupleIterator<IR, IsReadOnlyR> &rhs)
+auto operator+(const Extents<Bare<IR>::dimension()> &lhs, const BasicIndexTupleIterator<IR, IsReadOnlyR> &rhs)
     -> BasicIndexTupleIterator<IR, IsReadOnlyR> {
-    auto r = rhs;
-    r += lhs;
+    auto r  = rhs;
+    r      += lhs;
     return r;
 }
 
 template <typename IL, bool IsReadOnlyL>
-auto operator-=(BasicIndexTupleIterator<IL, IsReadOnlyL> &lhs,
-                const Extents<Bare<IL>::dimension()> &rhs)
+auto operator-=(BasicIndexTupleIterator<IL, IsReadOnlyL> &lhs, const Extents<Bare<IL>::dimension()> &rhs)
     -> BasicIndexTupleIterator<IL, IsReadOnlyL> & {
     lhs.cursor(lhs.cursor() - rhs);
     return lhs;
 }
 
 template <typename IL, bool IsReadOnlyL>
-auto operator-(const BasicIndexTupleIterator<IL, IsReadOnlyL> &lhs,
-               const Extents<Bare<IL>::dimension()> &rhs)
+auto operator-(const BasicIndexTupleIterator<IL, IsReadOnlyL> &lhs, const Extents<Bare<IL>::dimension()> &rhs)
     -> BasicIndexTupleIterator<IL, IsReadOnlyL> {
-    auto r = lhs;
-    r -= rhs;
+    auto r  = lhs;
+    r      -= rhs;
     return r;
 }
 

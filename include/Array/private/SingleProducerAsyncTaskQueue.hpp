@@ -35,11 +35,11 @@ class SingleProducerAsyncTaskQueue {
     auto queue_size() -> int64_t;
 
   private:
-    std::thread m_thread;
-    std::mutex m_mutex;
-    std::condition_variable m_condition_variable;
+    std::thread                       m_thread;
+    std::mutex                        m_mutex;
+    std::condition_variable           m_condition_variable;
     std::queue<std::function<void()>> m_task_queue;
-    bool m_stop = false;
+    bool                              m_stop = false;
 
     auto thread_loop() -> void;
 };
@@ -49,8 +49,8 @@ auto SingleProducerAsyncTaskQueue::enqueue_task(F &&f, Args &&...args)
     -> std::future<std::invoke_result_t<F, Args...>> {
     using ReturnType = std::invoke_result_t<F, Args...>;
 
-    auto task = std::make_shared<std::packaged_task<ReturnType()>>(
-        std::bind(std::forward<F>(f), std::forward<Args>(args)...));
+    auto task =
+        std::make_shared<std::packaged_task<ReturnType()>>(std::bind(std::forward<F>(f), std::forward<Args>(args)...));
 
     auto result = task->get_future();
 
@@ -126,18 +126,17 @@ class SingleProducerAsyncTaskQueuePool {
 template <typename F, typename... Args>
 auto SingleProducerAsyncTaskQueuePool::enqueue_task(F &&f, Args &&...args)
     -> std::future<std::invoke_result_t<F, Args...>> {
-    int64_t min_queue_size = std::numeric_limits<int64_t>::max();
+    int64_t min_queue_size             = std::numeric_limits<int64_t>::max();
     int64_t min_queue_size_queue_index = std::numeric_limits<int64_t>::max();
 
     for (int64_t i = 0; i < m_task_queues.size(); i++) {
         if (m_task_queues[i].queue_size() < min_queue_size) {
-            min_queue_size = m_task_queues[i].queue_size();
+            min_queue_size             = m_task_queues[i].queue_size();
             min_queue_size_queue_index = i;
         }
     }
 
-    return m_task_queues[min_queue_size_queue_index].enqueue_task(std::forward<F>(f),
-                                                                  std::forward<Args>(args)...);
+    return m_task_queues[min_queue_size_queue_index].enqueue_task(std::forward<F>(f), std::forward<Args>(args)...);
 }
 
 #ifdef ARRAY_IMPLEMENTATION

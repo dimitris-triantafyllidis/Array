@@ -23,21 +23,28 @@ template <class T> struct LayoutOf<T, false> {
 };
 
 template <typename T>
-using ExpressionNodeMemberStorage =
-    std::conditional_t<std::is_lvalue_reference_v<T>, T, std::remove_cvref_t<T>>;
+using ExpressionNodeMemberStorage = std::conditional_t<std::is_lvalue_reference_v<T>, T, std::remove_cvref_t<T>>;
 
 template <typename Op, typename E> class UnaryOpNode {
 
   public:
     using Element = decltype(Op{}(std::declval<typename Bare<E>::Element>()));
 
-    static consteval auto is_read_only() -> bool { return true; }
+    static consteval auto is_read_only() -> bool {
+        return true;
+    }
 
-    static consteval auto propagates_stored_elements() -> bool { return false; }
+    static consteval auto propagates_stored_elements() -> bool {
+        return false;
+    }
 
-    static consteval auto dimension() -> int64_t { return Bare<E>::dimension(); }
+    static consteval auto dimension() -> int64_t {
+        return Bare<E>::dimension();
+    }
 
-    static consteval auto is_of_static_extents() -> bool { return Bare<E>::is_of_static_extents(); }
+    static consteval auto is_of_static_extents() -> bool {
+        return Bare<E>::is_of_static_extents();
+    }
 
     static consteval auto type_extents() -> Extents<dimension()> {
         if constexpr (is_of_static_extents()) {
@@ -47,21 +54,31 @@ template <typename Op, typename E> class UnaryOpNode {
         }
     }
 
-    UnaryOpNode(Op &&op, E &&e) : m_op(std::forward<Op>(op)), m_e(std::forward<E>(e)) {}
+    UnaryOpNode(Op &&op, E &&e)
+        : m_op(std::forward<Op>(op)),
+          m_e(std::forward<E>(e)) {}
 
     auto operator[](const Extents<dimension()> &indices) const -> Element {
         return m_op(m_e[indices]);
     }
 
-    constexpr auto extents() const -> const Extents<dimension()> & { return m_e.extents(); }
+    constexpr auto extents() const -> const Extents<dimension()> & {
+        return m_e.extents();
+    }
 
-    constexpr auto extents(const int64_t &i) const -> const int64_t & { return m_e.extents()[i]; }
+    constexpr auto extents(const int64_t &i) const -> const int64_t & {
+        return m_e.extents()[i];
+    }
 
-    auto size() const -> int64_t { return m_e.size(); }
+    auto size() const -> int64_t {
+        return m_e.size();
+    }
 
     auto begin() const -> auto {
-        return std::conditional_t<is_read_only(), ReadOnlyIndexTupleIterator<UnaryOpNode>,
-                                  IndexTupleIterator<UnaryOpNode>>::begin_of(*this);
+        return std::conditional_t<
+            is_read_only(),
+            ReadOnlyIndexTupleIterator<UnaryOpNode>,
+            IndexTupleIterator<UnaryOpNode>>::begin_of(*this);
     }
 
     auto cbegin() const -> auto {
@@ -69,34 +86,46 @@ template <typename Op, typename E> class UnaryOpNode {
     }
 
     auto end() const -> auto {
-        return std::conditional_t<is_read_only(), ReadOnlyIndexTupleIterator<UnaryOpNode>,
-                                  IndexTupleIterator<UnaryOpNode>>::end_of(*this);
+        return std::conditional_t<
+            is_read_only(),
+            ReadOnlyIndexTupleIterator<UnaryOpNode>,
+            IndexTupleIterator<UnaryOpNode>>::end_of(*this);
     }
 
-    auto cend() const -> auto { return ReadOnlyIndexTupleIterator<UnaryOpNode>::cend_of(*this); }
+    auto cend() const -> auto {
+        return ReadOnlyIndexTupleIterator<UnaryOpNode>::cend_of(*this);
+    }
 
   private:
     ExpressionNodeMemberStorage<Op> m_op;
-    ExpressionNodeMemberStorage<E> m_e;
+    ExpressionNodeMemberStorage<E>  m_e;
 };
 
 template <typename Op, typename E> UnaryOpNode(Op &&, E &&) -> UnaryOpNode<Op, E>;
 
 template <typename Op, typename L, typename R>
-    requires((Bare<L>::dimension() == Bare<R>::dimension()) &&
-             (!Bare<L>::is_of_static_extents() || !Bare<R>::is_of_static_extents() ||
-              (Bare<L>::type_extents() == Bare<R>::type_extents())))
+    requires(
+        (Bare<L>::dimension() == Bare<R>::dimension()) &&
+        (!Bare<L>::is_of_static_extents() || !Bare<R>::is_of_static_extents() ||
+         (Bare<L>::type_extents() == Bare<R>::type_extents()))
+    )
 class BinaryZipMapOpNode {
 
   public:
-    using Element = decltype(Op{}(std::declval<typename Bare<L>::Element>(),
-                                  std::declval<typename Bare<R>::Element>()));
+    using Element =
+        decltype(Op{}(std::declval<typename Bare<L>::Element>(), std::declval<typename Bare<R>::Element>()));
 
-    static consteval auto is_read_only() -> bool { return true; }
+    static consteval auto is_read_only() -> bool {
+        return true;
+    }
 
-    static consteval auto propagates_stored_elements() -> bool { return false; }
+    static consteval auto propagates_stored_elements() -> bool {
+        return false;
+    }
 
-    static consteval auto dimension() -> int64_t { return Bare<L>::dimension(); }
+    static consteval auto dimension() -> int64_t {
+        return Bare<L>::dimension();
+    }
 
     static consteval auto is_of_static_extents() -> bool {
         return Bare<L>::is_of_static_extents() && Bare<R>::is_of_static_extents();
@@ -111,21 +140,31 @@ class BinaryZipMapOpNode {
     }
 
     BinaryZipMapOpNode(Op &&op, L &&l, R &&r)
-        : m_op(std::forward<Op>(op)), m_l(std::forward<L>(l)), m_r(std::forward<R>(r)) {}
+        : m_op(std::forward<Op>(op)),
+          m_l(std::forward<L>(l)),
+          m_r(std::forward<R>(r)) {}
 
     auto operator[](const Extents<dimension()> &indices) const -> Element {
         return m_op(m_l[indices], m_r[indices]);
     }
 
-    constexpr auto extents() const -> const Extents<dimension()> & { return m_l.extents(); }
+    constexpr auto extents() const -> const Extents<dimension()> & {
+        return m_l.extents();
+    }
 
-    constexpr auto extents(const int64_t &i) const -> const int64_t & { return m_l.extents()[i]; }
+    constexpr auto extents(const int64_t &i) const -> const int64_t & {
+        return m_l.extents()[i];
+    }
 
-    auto size() const -> int64_t { return m_l.size(); }
+    auto size() const -> int64_t {
+        return m_l.size();
+    }
 
     auto begin() const -> auto {
-        return std::conditional_t<is_read_only(), ReadOnlyIndexTupleIterator<BinaryZipMapOpNode>,
-                                  IndexTupleIterator<BinaryZipMapOpNode>>::begin_of(*this);
+        return std::conditional_t<
+            is_read_only(),
+            ReadOnlyIndexTupleIterator<BinaryZipMapOpNode>,
+            IndexTupleIterator<BinaryZipMapOpNode>>::begin_of(*this);
     }
 
     auto cbegin() const -> auto {
@@ -133,8 +172,10 @@ class BinaryZipMapOpNode {
     }
 
     auto end() const -> auto {
-        return std::conditional_t<is_read_only(), ReadOnlyIndexTupleIterator<BinaryZipMapOpNode>,
-                                  IndexTupleIterator<BinaryZipMapOpNode>>::end_of(*this);
+        return std::conditional_t<
+            is_read_only(),
+            ReadOnlyIndexTupleIterator<BinaryZipMapOpNode>,
+            IndexTupleIterator<BinaryZipMapOpNode>>::end_of(*this);
     }
 
     auto cend() const -> auto {
@@ -143,26 +184,32 @@ class BinaryZipMapOpNode {
 
   private:
     ExpressionNodeMemberStorage<Op> m_op;
-    ExpressionNodeMemberStorage<L> m_l;
-    ExpressionNodeMemberStorage<R> m_r;
+    ExpressionNodeMemberStorage<L>  m_l;
+    ExpressionNodeMemberStorage<R>  m_r;
 };
 
-template <typename Op, typename L, typename R>
-BinaryZipMapOpNode(Op &&, L &&, R &&) -> BinaryZipMapOpNode<Op, L, R>;
+template <typename Op, typename L, typename R> BinaryZipMapOpNode(Op &&, L &&, R &&) -> BinaryZipMapOpNode<Op, L, R>;
 
 template <typename Op, typename L, typename R> class BinaryRScalarOpNode {
 
   public:
-    using Element =
-        decltype(Op{}(std::declval<typename Bare<L>::Element>(), std::declval<Bare<R>>()));
+    using Element = decltype(Op{}(std::declval<typename Bare<L>::Element>(), std::declval<Bare<R>>()));
 
-    static consteval auto is_read_only() -> bool { return true; }
+    static consteval auto is_read_only() -> bool {
+        return true;
+    }
 
-    static consteval auto propagates_stored_elements() -> bool { return false; }
+    static consteval auto propagates_stored_elements() -> bool {
+        return false;
+    }
 
-    static consteval auto dimension() -> int64_t { return Bare<L>::dimension(); }
+    static consteval auto dimension() -> int64_t {
+        return Bare<L>::dimension();
+    }
 
-    static consteval auto is_of_static_extents() -> bool { return Bare<L>::is_of_static_extents(); }
+    static consteval auto is_of_static_extents() -> bool {
+        return Bare<L>::is_of_static_extents();
+    }
 
     static consteval auto type_extents() -> Extents<dimension()> {
         if constexpr (is_of_static_extents()) {
@@ -173,21 +220,31 @@ template <typename Op, typename L, typename R> class BinaryRScalarOpNode {
     }
 
     BinaryRScalarOpNode(Op &&op, L &&l, R &&r)
-        : m_op(std::forward<Op>(op)), m_l(std::forward<L>(l)), m_r(std::forward<R>(r)) {}
+        : m_op(std::forward<Op>(op)),
+          m_l(std::forward<L>(l)),
+          m_r(std::forward<R>(r)) {}
 
     auto operator[](const Extents<Bare<L>::dimension()> &indices) const -> Element {
         return m_op(m_l[indices], m_r);
     }
 
-    constexpr auto extents() const -> const Extents<dimension()> & { return m_l.extents(); }
+    constexpr auto extents() const -> const Extents<dimension()> & {
+        return m_l.extents();
+    }
 
-    constexpr auto extents(const int64_t &i) const -> const int64_t & { return m_l.extents()[i]; }
+    constexpr auto extents(const int64_t &i) const -> const int64_t & {
+        return m_l.extents()[i];
+    }
 
-    auto size() const -> int64_t { return m_l.size(); }
+    auto size() const -> int64_t {
+        return m_l.size();
+    }
 
     auto begin() const -> auto {
-        return std::conditional_t<is_read_only(), ReadOnlyIndexTupleIterator<BinaryRScalarOpNode>,
-                                  IndexTupleIterator<BinaryRScalarOpNode>>::begin_of(*this);
+        return std::conditional_t<
+            is_read_only(),
+            ReadOnlyIndexTupleIterator<BinaryRScalarOpNode>,
+            IndexTupleIterator<BinaryRScalarOpNode>>::begin_of(*this);
     }
 
     auto cbegin() const -> auto {
@@ -195,8 +252,10 @@ template <typename Op, typename L, typename R> class BinaryRScalarOpNode {
     }
 
     auto end() const -> auto {
-        return std::conditional_t<is_read_only(), ReadOnlyIndexTupleIterator<BinaryRScalarOpNode>,
-                                  IndexTupleIterator<BinaryRScalarOpNode>>::end_of(*this);
+        return std::conditional_t<
+            is_read_only(),
+            ReadOnlyIndexTupleIterator<BinaryRScalarOpNode>,
+            IndexTupleIterator<BinaryRScalarOpNode>>::end_of(*this);
     }
 
     auto cend() const -> auto {
@@ -205,26 +264,32 @@ template <typename Op, typename L, typename R> class BinaryRScalarOpNode {
 
   private:
     ExpressionNodeMemberStorage<Op> m_op;
-    ExpressionNodeMemberStorage<L> m_l;
-    ExpressionNodeMemberStorage<R> m_r;
+    ExpressionNodeMemberStorage<L>  m_l;
+    ExpressionNodeMemberStorage<R>  m_r;
 };
 
-template <typename Op, typename L, typename R>
-BinaryRScalarOpNode(Op &&, L &&, R &&) -> BinaryRScalarOpNode<Op, L, R>;
+template <typename Op, typename L, typename R> BinaryRScalarOpNode(Op &&, L &&, R &&) -> BinaryRScalarOpNode<Op, L, R>;
 
 template <typename Op, typename L, typename R> class BinaryLScalarOpNode {
 
   public:
-    using Element =
-        decltype(Op{}(std::declval<Bare<L>>(), std::declval<typename Bare<R>::Element>()));
+    using Element = decltype(Op{}(std::declval<Bare<L>>(), std::declval<typename Bare<R>::Element>()));
 
-    static consteval auto is_read_only() -> bool { return true; }
+    static consteval auto is_read_only() -> bool {
+        return true;
+    }
 
-    static consteval auto propagates_stored_elements() -> bool { return false; }
+    static consteval auto propagates_stored_elements() -> bool {
+        return false;
+    }
 
-    static consteval auto dimension() -> int64_t { return Bare<R>::dimension(); }
+    static consteval auto dimension() -> int64_t {
+        return Bare<R>::dimension();
+    }
 
-    static consteval auto is_of_static_extents() -> bool { return Bare<R>::is_of_static_extents(); }
+    static consteval auto is_of_static_extents() -> bool {
+        return Bare<R>::is_of_static_extents();
+    }
 
     static consteval auto type_extents() -> Extents<dimension()> {
         if constexpr (is_of_static_extents()) {
@@ -235,21 +300,31 @@ template <typename Op, typename L, typename R> class BinaryLScalarOpNode {
     }
 
     BinaryLScalarOpNode(Op &&op, L &&l, R &&r)
-        : m_op(std::forward<Op>(op)), m_l(std::forward<L>(l)), m_r(std::forward<R>(r)) {}
+        : m_op(std::forward<Op>(op)),
+          m_l(std::forward<L>(l)),
+          m_r(std::forward<R>(r)) {}
 
     auto operator[](const Extents<Bare<R>::dimension()> &indices) const -> Element {
         return m_op(m_l, m_r[indices]);
     }
 
-    constexpr auto extents() const -> const Extents<dimension()> & { return m_r.extents(); }
+    constexpr auto extents() const -> const Extents<dimension()> & {
+        return m_r.extents();
+    }
 
-    constexpr auto extents(const int64_t &i) const -> const int64_t & { return m_r.extents()[i]; }
+    constexpr auto extents(const int64_t &i) const -> const int64_t & {
+        return m_r.extents()[i];
+    }
 
-    auto size() const -> int64_t { return m_r.size(); }
+    auto size() const -> int64_t {
+        return m_r.size();
+    }
 
     auto begin() const -> auto {
-        return std::conditional_t<is_read_only(), ReadOnlyIndexTupleIterator<BinaryLScalarOpNode>,
-                                  IndexTupleIterator<BinaryLScalarOpNode>>::begin_of(*this);
+        return std::conditional_t<
+            is_read_only(),
+            ReadOnlyIndexTupleIterator<BinaryLScalarOpNode>,
+            IndexTupleIterator<BinaryLScalarOpNode>>::begin_of(*this);
     }
 
     auto cbegin() const -> auto {
@@ -257,8 +332,10 @@ template <typename Op, typename L, typename R> class BinaryLScalarOpNode {
     }
 
     auto end() const -> auto {
-        return std::conditional_t<is_read_only(), ReadOnlyIndexTupleIterator<BinaryLScalarOpNode>,
-                                  IndexTupleIterator<BinaryLScalarOpNode>>::end_of(*this);
+        return std::conditional_t<
+            is_read_only(),
+            ReadOnlyIndexTupleIterator<BinaryLScalarOpNode>,
+            IndexTupleIterator<BinaryLScalarOpNode>>::end_of(*this);
     }
 
     auto cend() const -> auto {
@@ -267,12 +344,11 @@ template <typename Op, typename L, typename R> class BinaryLScalarOpNode {
 
   private:
     ExpressionNodeMemberStorage<Op> m_op;
-    ExpressionNodeMemberStorage<L> m_l;
-    ExpressionNodeMemberStorage<R> m_r;
+    ExpressionNodeMemberStorage<L>  m_l;
+    ExpressionNodeMemberStorage<R>  m_r;
 };
 
-template <typename Op, typename L, typename R>
-BinaryLScalarOpNode(Op &&, L &&, R &&) -> BinaryLScalarOpNode<Op, L, R>;
+template <typename Op, typename L, typename R> BinaryLScalarOpNode(Op &&, L &&, R &&) -> BinaryLScalarOpNode<Op, L, R>;
 
 //******************************************************************************
 // ViewNode classes
@@ -307,11 +383,13 @@ template <typename A, bool IsReadOnly> class BasicIndentityViewNode {
         return Bare<A>::propagates_stored_elements();
     }
 
-    using ElementAccess =
-        std::conditional_t<!propagates_stored_elements(), typename Bare<A>::Element,
-                           std::conditional_t<is_read_only(), const Element &, Element &>>;
+    using ElementAccess = std::conditional_t<
+        !propagates_stored_elements(),
+        typename Bare<A>::Element,
+        std::conditional_t<is_read_only(), const Element &, Element &>>;
 
-    explicit BasicIndentityViewNode(A &&a) : m_a(std::forward<A>(a)) {}
+    explicit BasicIndentityViewNode(A &&a)
+        : m_a(std::forward<A>(a)) {}
 
     template <typename... I>
         requires((sizeof...(I) == Bare<A>::dimension()) && (std::is_integral_v<I> && ...))
@@ -323,15 +401,21 @@ template <typename A, bool IsReadOnly> class BasicIndentityViewNode {
         return m_a[map(indices)];
     }
 
-    static consteval auto dimension() -> int64_t { return Bare<A>::dimension(); }
+    static consteval auto dimension() -> int64_t {
+        return Bare<A>::dimension();
+    }
 
-    static consteval auto is_of_static_extents() -> bool { return false; }
+    static consteval auto is_of_static_extents() -> bool {
+        return false;
+    }
 
     static consteval auto type_extents() -> Extents<Bare<A>::dimension()> {
         return make_extents_filled<Bare<A>::dimension()>(dynamic_extent);
     }
 
-    consteval auto is_identity() const -> bool { return true; }
+    consteval auto is_identity() const -> bool {
+        return true;
+    }
 
     auto is_identity_chain() const -> bool {
         if constexpr (ArrayType<A>) {
@@ -341,21 +425,27 @@ template <typename A, bool IsReadOnly> class BasicIndentityViewNode {
         }
     }
 
-    auto extents() const -> const Extents<Bare<A>::dimension()> & { return m_a.extents(); }
+    auto extents() const -> const Extents<Bare<A>::dimension()> & {
+        return m_a.extents();
+    }
 
-    auto extents(const int64_t &i) const -> const int64_t & { return m_a.extents()[i]; }
+    auto extents(const int64_t &i) const -> const int64_t & {
+        return m_a.extents()[i];
+    }
 
-    auto size() const -> int64_t { return m_a.size(); }
+    auto size() const -> int64_t {
+        return m_a.size();
+    }
 
-    auto map(const Extents<Bare<A>::dimension()> &view_indices) const
-        -> Extents<Bare<A>::dimension()> {
+    auto map(const Extents<Bare<A>::dimension()> &view_indices) const -> Extents<Bare<A>::dimension()> {
         return view_indices;
     }
 
     auto begin() const -> auto {
-        return std::conditional_t<is_read_only(),
-                                  ReadOnlyIndexTupleIterator<BasicIndentityViewNode>,
-                                  IndexTupleIterator<BasicIndentityViewNode>>::begin_of(*this);
+        return std::conditional_t<
+            is_read_only(),
+            ReadOnlyIndexTupleIterator<BasicIndentityViewNode>,
+            IndexTupleIterator<BasicIndentityViewNode>>::begin_of(*this);
     }
 
     auto cbegin() const -> auto {
@@ -363,9 +453,10 @@ template <typename A, bool IsReadOnly> class BasicIndentityViewNode {
     }
 
     auto end() const -> auto {
-        return std::conditional_t<is_read_only(),
-                                  ReadOnlyIndexTupleIterator<BasicIndentityViewNode>,
-                                  IndexTupleIterator<BasicIndentityViewNode>>::end_of(*this);
+        return std::conditional_t<
+            is_read_only(),
+            ReadOnlyIndexTupleIterator<BasicIndentityViewNode>,
+            IndexTupleIterator<BasicIndentityViewNode>>::end_of(*this);
     }
 
     auto cend() const -> auto {
@@ -377,15 +468,16 @@ template <typename A, bool IsReadOnly> class BasicIndentityViewNode {
 };
 
 template <typename A>
-auto make_identity_view(A &&a, const Extents<Bare<A>::dimension()> &extents =
-                                   make_extents_filled<Bare<A>::dimension()>(dynamic_extent)) {
+auto make_identity_view(
+    A &&a, const Extents<Bare<A>::dimension()> &extents = make_extents_filled<Bare<A>::dimension()>(dynamic_extent)
+) {
     return IndentityViewNode<A>(std::forward<A>(a));
 }
 
 template <typename A>
-auto make_read_only_identity_view(A &&a,
-                                  const Extents<Bare<A>::dimension()> &extents =
-                                      make_extents_filled<Bare<A>::dimension()>(dynamic_extent)) {
+auto make_read_only_identity_view(
+    A &&a, const Extents<Bare<A>::dimension()> &extents = make_extents_filled<Bare<A>::dimension()>(dynamic_extent)
+) {
     return ReadOnlyIndentityViewNode<A>(std::forward<A>(a));
 }
 
@@ -401,8 +493,7 @@ auto make_read_only_identity_view(A &&a,
  * extend. Must be a strictly increasing sequence.
  */
 
-template <typename A, bool IsReadOnly, int64_t D, Extents<D> ViewIndexSubspace>
-class BasicSliceViewNode {
+template <typename A, bool IsReadOnly, int64_t D, Extents<D> ViewIndexSubspace> class BasicSliceViewNode {
 
     static_assert(D > 0);
     static_assert(D <= Bare<A>::dimension());
@@ -428,13 +519,18 @@ class BasicSliceViewNode {
         return Bare<A>::propagates_stored_elements();
     }
 
-    using ElementAccess =
-        std::conditional_t<!propagates_stored_elements(), typename Bare<A>::Element,
-                           std::conditional_t<is_read_only(), const Element &, Element &>>;
+    using ElementAccess = std::conditional_t<
+        !propagates_stored_elements(),
+        typename Bare<A>::Element,
+        std::conditional_t<is_read_only(), const Element &, Element &>>;
 
-    BasicSliceViewNode(A &&a, const Extents<Bare<A>::dimension()> &origin,
-                       const Extents<D> &extents, const Extents<D> &strides)
-        : m_a(std::forward<A>(a)), m_origin(origin), m_extents(extents), m_strides(strides) {
+    BasicSliceViewNode(
+        A &&a, const Extents<Bare<A>::dimension()> &origin, const Extents<D> &extents, const Extents<D> &strides
+    )
+        : m_a(std::forward<A>(a)),
+          m_origin(origin),
+          m_extents(extents),
+          m_strides(strides) {
         if (all_of_extents_dynamic(extents)) {
             for (int64_t i = 0; i < extents.size(); i++) {
                 m_extents[i] = a.extents(ViewIndexSubspace[i]);
@@ -448,11 +544,17 @@ class BasicSliceViewNode {
         return operator[]({int64_t(i)...});
     }
 
-    auto operator[](const Extents<D> &indices) const -> ElementAccess { return m_a[map(indices)]; }
+    auto operator[](const Extents<D> &indices) const -> ElementAccess {
+        return m_a[map(indices)];
+    }
 
-    static consteval auto dimension() -> int64_t { return D; }
+    static consteval auto dimension() -> int64_t {
+        return D;
+    }
 
-    static consteval auto is_of_static_extents() -> bool { return false; }
+    static consteval auto is_of_static_extents() -> bool {
+        return false;
+    }
 
     static consteval auto type_extents() -> Extents<D> {
         return make_extents_filled<D>(dynamic_extent);
@@ -460,9 +562,10 @@ class BasicSliceViewNode {
 
     auto is_identity() const -> bool {
         if constexpr (dimension() == Bare<A>::dimension()) {
-            return ((origin() == make_extents_filled<dimension()>(0)) &&
-                    (extents() == m_a.extents()) &&
-                    (strides() == make_extents_filled<dimension()>(1)));
+            return (
+                (origin() == make_extents_filled<dimension()>(0)) && (extents() == m_a.extents()) &&
+                (strides() == make_extents_filled<dimension()>(1))
+            );
         }
 
         return false;
@@ -476,42 +579,54 @@ class BasicSliceViewNode {
         }
     }
 
-    auto origin() const -> const Extents<Bare<A>::dimension()> & { return m_origin; }
+    auto origin() const -> const Extents<Bare<A>::dimension()> & {
+        return m_origin;
+    }
 
     auto origin(const Extents<Bare<A>::dimension()> &origin) -> BasicSliceViewNode & {
         m_origin = origin;
         return *this;
     }
 
-    auto origin(const int64_t &i) const -> const int64_t & { return m_origin[i]; }
+    auto origin(const int64_t &i) const -> const int64_t & {
+        return m_origin[i];
+    }
 
     auto origin(const int64_t &i, const int64_t &v) -> BasicSliceViewNode & {
         m_origin[i] = v;
         return *this;
     }
 
-    auto extents() const -> const Extents<D> & { return m_extents; }
+    auto extents() const -> const Extents<D> & {
+        return m_extents;
+    }
 
     auto extents(const Extents<D> &extents) -> BasicSliceViewNode & {
         m_extents = extents;
         return *this;
     }
 
-    auto extents(const int64_t &i) const -> const int64_t & { return m_extents[i]; }
+    auto extents(const int64_t &i) const -> const int64_t & {
+        return m_extents[i];
+    }
 
     auto extents(const int64_t &i, const int64_t &v) -> BasicSliceViewNode & {
         m_extents[i] = v;
         return *this;
     }
 
-    auto strides() const -> const Extents<D> & { return m_strides; }
+    auto strides() const -> const Extents<D> & {
+        return m_strides;
+    }
 
     auto strides(const Extents<D> &strides) -> BasicSliceViewNode & {
         m_strides = strides;
         return *this;
     }
 
-    auto strides(const int64_t &i) const -> const int64_t & { return m_strides[i]; }
+    auto strides(const int64_t &i) const -> const int64_t & {
+        return m_strides[i];
+    }
 
     auto strides(const int64_t &i, const int64_t &v) -> BasicSliceViewNode & {
         m_strides[i] = v;
@@ -533,8 +648,10 @@ class BasicSliceViewNode {
     }
 
     auto begin() const -> auto {
-        return std::conditional_t<is_read_only(), ReadOnlyIndexTupleIterator<BasicSliceViewNode>,
-                                  IndexTupleIterator<BasicSliceViewNode>>::begin_of(*this);
+        return std::conditional_t<
+            is_read_only(),
+            ReadOnlyIndexTupleIterator<BasicSliceViewNode>,
+            IndexTupleIterator<BasicSliceViewNode>>::begin_of(*this);
     }
 
     auto cbegin() const -> auto {
@@ -542,8 +659,10 @@ class BasicSliceViewNode {
     }
 
     auto end() const -> auto {
-        return std::conditional_t<is_read_only(), ReadOnlyIndexTupleIterator<BasicSliceViewNode>,
-                                  IndexTupleIterator<BasicSliceViewNode>>::end_of(*this);
+        return std::conditional_t<
+            is_read_only(),
+            ReadOnlyIndexTupleIterator<BasicSliceViewNode>,
+            IndexTupleIterator<BasicSliceViewNode>>::end_of(*this);
     }
 
     auto cend() const -> auto {
@@ -553,28 +672,29 @@ class BasicSliceViewNode {
   private:
     ExpressionNodeMemberStorage<A> m_a;
 
-    Extents<Bare<A>::dimension()> m_origin = {};
-    Extents<D> m_extents = {};
-    Extents<D> m_strides = {};
+    Extents<Bare<A>::dimension()> m_origin  = {};
+    Extents<D>                    m_extents = {};
+    Extents<D>                    m_strides = {};
 };
 
 template <int64_t D, Extents<D> ViewIndexSubspace, typename A>
 auto make_slice_view(
-    A &&a,
-    const Extents<Bare<A>::dimension()> &origin = make_extents_filled<Bare<A>::dimension()>(0),
-    const Extents<D> &extents = make_extents_filled<D>(dynamic_extent),
-    const Extents<D> &strides = make_extents_filled<D>(1)) {
+    A                                  &&a,
+    const Extents<Bare<A>::dimension()> &origin  = make_extents_filled<Bare<A>::dimension()>(0),
+    const Extents<D>                    &extents = make_extents_filled<D>(dynamic_extent),
+    const Extents<D>                    &strides = make_extents_filled<D>(1)
+) {
     return SliceViewNode<A, D, ViewIndexSubspace>(std::forward<A>(a), origin, extents, strides);
 }
 
 template <int64_t D, Extents<D> ViewIndexSubspace, typename A>
 auto make_read_only_slice_view(
-    A &&a,
-    const Extents<Bare<A>::dimension()> &origin = make_extents_filled<Bare<A>::dimension()>(0),
-    const Extents<D> &extents = make_extents_filled<D>(dynamic_extent),
-    const Extents<D> &strides = make_extents_filled<D>(1)) {
-    return ReadOnlySliceViewNode<A, D, ViewIndexSubspace>(std::forward<A>(a), origin, extents,
-                                                          strides);
+    A                                  &&a,
+    const Extents<Bare<A>::dimension()> &origin  = make_extents_filled<Bare<A>::dimension()>(0),
+    const Extents<D>                    &extents = make_extents_filled<D>(dynamic_extent),
+    const Extents<D>                    &strides = make_extents_filled<D>(1)
+) {
+    return ReadOnlySliceViewNode<A, D, ViewIndexSubspace>(std::forward<A>(a), origin, extents, strides);
 }
 
 /**
@@ -616,12 +736,14 @@ class BasicBroadcastViewNode {
         return Bare<A>::propagates_stored_elements();
     }
 
-    using ElementAccess =
-        std::conditional_t<!propagates_stored_elements(), typename Bare<A>::Element,
-                           std::conditional_t<is_read_only(), const Element &, Element &>>;
+    using ElementAccess = std::conditional_t<
+        !propagates_stored_elements(),
+        typename Bare<A>::Element,
+        std::conditional_t<is_read_only(), const Element &, Element &>>;
 
     explicit BasicBroadcastViewNode(A &&a, const Extents<D> &extents)
-        : m_a(std::forward<A>(a)), m_extents(extents) {}
+        : m_a(std::forward<A>(a)),
+          m_extents(extents) {}
 
     template <typename... I>
         requires((sizeof...(I) == D) && (std::is_integral_v<I> && ...))
@@ -629,11 +751,17 @@ class BasicBroadcastViewNode {
         return operator[]({int64_t(i)...});
     }
 
-    auto operator[](const Extents<D> &indices) const -> ElementAccess { return m_a[map(indices)]; }
+    auto operator[](const Extents<D> &indices) const -> ElementAccess {
+        return m_a[map(indices)];
+    }
 
-    static consteval auto dimension() -> int64_t { return D; }
+    static consteval auto dimension() -> int64_t {
+        return D;
+    }
 
-    static consteval auto is_of_static_extents() -> bool { return false; }
+    static consteval auto is_of_static_extents() -> bool {
+        return false;
+    }
 
     static consteval auto type_extents() -> Extents<D> {
         return make_extents_filled<D>(dynamic_extent);
@@ -655,14 +783,18 @@ class BasicBroadcastViewNode {
         }
     }
 
-    auto extents() const -> const Extents<D> & { return m_extents; }
+    auto extents() const -> const Extents<D> & {
+        return m_extents;
+    }
 
     auto extents(const Extents<D> &extents) -> BasicBroadcastViewNode & {
         m_extents = extents;
         return *this;
     }
 
-    auto extents(const int64_t &i) const -> const int64_t & { return m_extents[i]; }
+    auto extents(const int64_t &i) const -> const int64_t & {
+        return m_extents[i];
+    }
 
     auto extents(const int64_t &i, const int64_t &v) -> BasicBroadcastViewNode & {
         m_extents[i] = v;
@@ -684,9 +816,10 @@ class BasicBroadcastViewNode {
     }
 
     auto begin() const -> auto {
-        return std::conditional_t<is_read_only(),
-                                  ReadOnlyIndexTupleIterator<BasicBroadcastViewNode>,
-                                  IndexTupleIterator<BasicBroadcastViewNode>>::begin_of(*this);
+        return std::conditional_t<
+            is_read_only(),
+            ReadOnlyIndexTupleIterator<BasicBroadcastViewNode>,
+            IndexTupleIterator<BasicBroadcastViewNode>>::begin_of(*this);
     }
 
     auto cbegin() const -> auto {
@@ -694,9 +827,10 @@ class BasicBroadcastViewNode {
     }
 
     auto end() const -> auto {
-        return std::conditional_t<is_read_only(),
-                                  ReadOnlyIndexTupleIterator<BasicBroadcastViewNode>,
-                                  IndexTupleIterator<BasicBroadcastViewNode>>::end_of(*this);
+        return std::conditional_t<
+            is_read_only(),
+            ReadOnlyIndexTupleIterator<BasicBroadcastViewNode>,
+            IndexTupleIterator<BasicBroadcastViewNode>>::end_of(*this);
     }
 
     auto cend() const -> auto {
@@ -710,14 +844,12 @@ class BasicBroadcastViewNode {
 };
 
 template <int64_t D, Extents<D> AIndexSubspace, typename A>
-auto make_broadcast_view(A &&a,
-                         const Extents<D> &extents = make_extents_filled<D>(dynamic_extent)) {
+auto make_broadcast_view(A &&a, const Extents<D> &extents = make_extents_filled<D>(dynamic_extent)) {
     return BroadcastViewNode<A, D, AIndexSubspace>(std::forward<A>(a), extents);
 }
 
 template <int64_t D, Extents<D> AIndexSubspace, typename A>
-auto make_read_only_broadcast_view(
-    A &&a, const Extents<D> &extents = make_extents_filled<D>(dynamic_extent)) {
+auto make_read_only_broadcast_view(A &&a, const Extents<D> &extents = make_extents_filled<D>(dynamic_extent)) {
     return ReadOnlyBroadcastViewNode<A, D, AIndexSubspace>(std::forward<A>(a), extents);
 }
 

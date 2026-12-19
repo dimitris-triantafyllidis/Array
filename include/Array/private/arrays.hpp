@@ -36,8 +36,7 @@ constexpr void array_copy_from_initializer_list(Array<T, 1, E, L> &a, std::initi
 
 template <typename T, int64_t D, Extents<D> E, typename L>
 constexpr void
-array_copy_from_initializer_list(Array<T, 2, E, L> &a,
-                                 std::initializer_list<std::initializer_list<T>> ll) {
+array_copy_from_initializer_list(Array<T, 2, E, L> &a, std::initializer_list<std::initializer_list<T>> ll) {
     if (!(ll.size() == a.extents(0))) {
         throw_with_context<std::domain_error>("Domain error. Check source location.");
     }
@@ -57,8 +56,8 @@ array_copy_from_initializer_list(Array<T, 2, E, L> &a,
 
 template <typename T, int64_t D, Extents<D> E, typename L>
 constexpr void array_copy_from_initializer_list(
-    Array<T, 3, E, L> &a,
-    std::initializer_list<std::initializer_list<std::initializer_list<T>>> lll) {
+    Array<T, 3, E, L> &a, std::initializer_list<std::initializer_list<std::initializer_list<T>>> lll
+) {
     if (!(lll.size() == a.extents(0))) {
         throw_with_context<std::domain_error>("Domain error. Check source location.");
     }
@@ -88,14 +87,14 @@ template <typename T, int64_t D, Extents<D> E, typename L, bool S> struct ArrayM
 template <typename T, int64_t D, Extents<D> E, typename L> struct ArrayMembers<T, D, E, L, false> {
     using Layout = L;
 
-    Layout layout;
+    Layout        layout;
     ValuePtr<T[]> elements;
 };
 
 template <typename T, int64_t D, Extents<D> E, typename L> struct ArrayMembers<T, D, E, L, true> {
     using Layout = L;
 
-    static constexpr Layout layout = Layout(E);
+    static constexpr Layout                layout = Layout(E);
     std::array<T, layout.size_allocated()> elements;
 };
 
@@ -106,7 +105,7 @@ template <typename T, int64_t D, Extents<D> E, typename L> class Array {
 
   public:
     using Element = T;
-    using Layout = L;
+    using Layout  = L;
 
     static consteval auto propagates_stored_elements() -> bool;
 
@@ -195,8 +194,7 @@ consteval auto Array<T, D, E, L>::propagates_stored_elements() -> bool {
     return true;
 }
 
-template <typename T, int64_t D, Extents<D> E, typename L>
-consteval auto Array<T, D, E, L>::dimension() -> int64_t {
+template <typename T, int64_t D, Extents<D> E, typename L> consteval auto Array<T, D, E, L>::dimension() -> int64_t {
     return D;
 }
 
@@ -212,7 +210,7 @@ consteval auto Array<T, D, E, L>::type_extents() -> Extents<D> {
 
 template <typename T, int64_t D, Extents<D> E, typename L> Array<T, D, E, L>::Array() {
     if constexpr (all_of_extents_dynamic(E)) {
-        m.layout = Layout(make_extents_filled<D>(0));
+        m.layout   = Layout(make_extents_filled<D>(0));
         m.elements = ValuePtr<T[]>(nullptr, 0);
     }
 }
@@ -249,8 +247,8 @@ constexpr Array<T, D, E, L>::Array(std::initializer_list<T> l)
 {
     if constexpr (all_of_extents_dynamic(E)) {
         Extents<D> extents = {int64_t(l.size())};
-        m.layout = Layout(extents);
-        m.elements = ValuePtr<T[]>::make(m.layout.size_allocated());
+        m.layout           = Layout(extents);
+        m.elements         = ValuePtr<T[]>::make(m.layout.size_allocated());
     }
     array_copy_from_initializer_list(*this, l);
 }
@@ -261,31 +259,30 @@ constexpr Array<T, D, E, L>::Array(std::initializer_list<std::initializer_list<T
 {
     if constexpr (all_of_extents_dynamic(E)) {
         Extents<D> extents = {int64_t(ll.size()), int64_t(ll.begin()->size())};
-        m.layout = Layout(extents);
-        m.elements = ValuePtr<T[]>::make(m.layout.size_allocated());
+        m.layout           = Layout(extents);
+        m.elements         = ValuePtr<T[]>::make(m.layout.size_allocated());
     }
     array_copy_from_initializer_list(*this, ll);
 }
 
 template <typename T, int64_t D, Extents<D> E, typename L>
-constexpr Array<T, D, E, L>::Array(
-    std::initializer_list<std::initializer_list<std::initializer_list<T>>> lll)
+constexpr Array<T, D, E, L>::Array(std::initializer_list<std::initializer_list<std::initializer_list<T>>> lll)
     requires(D == 3)
 {
     if constexpr (all_of_extents_dynamic(E)) {
-        Extents<D> extents = {int64_t(lll.size()), int64_t(lll.begin()->size()),
-                              int64_t(lll.begin()->begin()->size())};
-        m.layout = Layout(extents);
-        m.elements = ValuePtr<T[]>::make(m.layout.size_allocated());
+        Extents<D> extents = {int64_t(lll.size()), int64_t(lll.begin()->size()), int64_t(lll.begin()->begin()->size())};
+        m.layout           = Layout(extents);
+        m.elements         = ValuePtr<T[]>::make(m.layout.size_allocated());
     }
     array_copy_from_initializer_list(*this, lll);
 }
 
 template <typename T, int64_t D, Extents<D> E, typename L>
 template <ViewType V>
-Array<T, D, E, L>::Array(const V &v) : Array(v.extents()) {
+Array<T, D, E, L>::Array(const V &v)
+    : Array(v.extents()) {
     ReadOnlyIndexTupleIterator view_it(v);
-    IndexTupleIterator it(*this);
+    IndexTupleIterator         it(*this);
 
     for (int64_t i = 0; i < size(); i++) {
         *it++ = *view_it++;
@@ -296,7 +293,7 @@ template <typename T, int64_t D, Extents<D> E, typename L>
 template <typename T1>
 Array<T, D, E, L>::Array(const Array<T1, D, E, L> &other) {
     if constexpr (all_of_extents_dynamic(E)) {
-        m.layout = other.layout();
+        m.layout   = other.layout();
         m.elements = ValuePtr<T[]>::make(other.size_allocated());
     }
     std::copy_n(other.p_elements(), other.size(), p_elements());
@@ -307,7 +304,7 @@ template <typename Exp>
     requires(ExpressionNodeType<Exp> && !ArrayType<Exp> && !ViewType<Exp>)
 Array<T, D, E, L>::Array(const Exp &e) {
     if constexpr (!is_of_static_extents()) {
-        m.layout = Layout(e.extents());
+        m.layout   = Layout(e.extents());
         m.elements = ValuePtr<T[]>::make(m.layout.size_allocated());
     } else if (extents() != e.extents()) {
         throw_with_context<std::domain_error>("Domain error. Check source location.");
@@ -367,7 +364,7 @@ auto Array<T, D, E, L>::operator=(const Array<T1, D, E, L> &other) -> Array & {
     }
 
     if constexpr (all_of_extents_dynamic(E)) {
-        m.layout = other.layout();
+        m.layout   = other.layout();
         m.elements = ValuePtr<T[]>::make(other.size_allocated());
     }
     std::copy_n(other.p_elements(), other.size(), p_elements());
@@ -473,8 +470,7 @@ constexpr auto Array<T, D, E, L>::layout() const -> const Layout & {
     return m.layout;
 }
 
-template <typename T, int64_t D, Extents<D> E, typename L>
-constexpr auto Array<T, D, E, L>::size() const -> int64_t {
+template <typename T, int64_t D, Extents<D> E, typename L> constexpr auto Array<T, D, E, L>::size() const -> int64_t {
     return m.layout.size();
 }
 
@@ -496,41 +492,34 @@ constexpr auto Array<T, D, E, L>::p_elements() const -> const T * {
         return m.elements.data();
 }
 
-template <typename T, int64_t D, Extents<D> E, typename L>
-constexpr auto Array<T, D, E, L>::p_elements() -> T * {
+template <typename T, int64_t D, Extents<D> E, typename L> constexpr auto Array<T, D, E, L>::p_elements() -> T * {
     if constexpr (all_of_extents_dynamic(E))
         return m.elements.get();
     else
         return m.elements.data();
 }
 
-template <typename T, int64_t D, Extents<D> E, typename L>
-constexpr auto Array<T, D, E, L>::begin() -> auto {
+template <typename T, int64_t D, Extents<D> E, typename L> constexpr auto Array<T, D, E, L>::begin() -> auto {
     return IndexTupleIterator<Array>::begin_of(*this);
 }
 
-template <typename T, int64_t D, Extents<D> E, typename L>
-constexpr auto Array<T, D, E, L>::begin() const -> auto {
+template <typename T, int64_t D, Extents<D> E, typename L> constexpr auto Array<T, D, E, L>::begin() const -> auto {
     return ReadOnlyIndexTupleIterator<Array>::begin_of(*this);
 }
 
-template <typename T, int64_t D, Extents<D> E, typename L>
-constexpr auto Array<T, D, E, L>::cbegin() const -> auto {
+template <typename T, int64_t D, Extents<D> E, typename L> constexpr auto Array<T, D, E, L>::cbegin() const -> auto {
     return begin();
 }
 
-template <typename T, int64_t D, Extents<D> E, typename L>
-constexpr auto Array<T, D, E, L>::end() -> auto {
+template <typename T, int64_t D, Extents<D> E, typename L> constexpr auto Array<T, D, E, L>::end() -> auto {
     return IndexTupleIterator<Array>::end_of(*this);
 }
 
-template <typename T, int64_t D, Extents<D> E, typename L>
-constexpr auto Array<T, D, E, L>::end() const -> auto {
+template <typename T, int64_t D, Extents<D> E, typename L> constexpr auto Array<T, D, E, L>::end() const -> auto {
     return ReadOnlyIndexTupleIterator<Array>::end_of(*this);
 }
 
-template <typename T, int64_t D, Extents<D> E, typename L>
-constexpr auto Array<T, D, E, L>::cend() const -> auto {
+template <typename T, int64_t D, Extents<D> E, typename L> constexpr auto Array<T, D, E, L>::cend() const -> auto {
     return end();
 }
 
@@ -548,7 +537,8 @@ auto Array<T, D, E, L>::resize(const Extents<D> &extents) -> void
     requires(all_of_extents_dynamic(E))
 {
     auto intersection_view = make_read_only_slice_view<D, make_extents_iota<D>(0)>(
-        *this, make_extents_filled<D>(0), extents_intersection<D>(this->extents(), extents));
+        *this, make_extents_filled<D>(0), extents_intersection<D>(this->extents(), extents)
+    );
 
     Array resized = Array(extents);
 
